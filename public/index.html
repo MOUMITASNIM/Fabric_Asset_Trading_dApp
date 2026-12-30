@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -8,50 +9,186 @@
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header><div class="bar"><strong>Fabric lab</strong><a id="other" target="_blank" rel="noopener">Open other desk ↗</a></div></header>
+  <header>
+    <div class="bar">
+      <strong>Fabric lab</strong>
+      <a id="other" target="_blank" rel="noopener">Open other desk ↗</a>
+    </div>
+  </header>
+
   <main>
     <p id="identity">Connecting to peer…</p>
     <h1>Asset trading</h1>
     <p id="desk-info"></p>
     <p id="message" role="status" aria-live="polite"></p>
+
     <section class="ledger">
-      <div class="section-head"><h2>Shared ledger</h2><button id="refresh" class="secondary">Refresh ledger</button></div>
-      <div class="scroll"><table>
-        <caption class="sr">Select an asset to trade</caption>
-        <thead><tr><th>Asset ID</th><th>Description</th><th>Owner</th><th>Status</th></tr></thead>
-        <tbody id="assets"></tbody>
-      </table></div>
-      <p id="empty" hidden>No assets yet. List one from the Org1 seller desk.</p>
+      <div class="section-head">
+        <h2>Shared ledger</h2>
+        <button id="refresh" class="secondary" type="button">Refresh ledger</button>
+      </div>
+
+      <form id="filter-form">
+        <label>
+          Asset ID
+          <input name="id" placeholder="e.g. LOOM-01" maxlength="32">
+        </label>
+
+        <label>
+          Category
+          <input name="category" placeholder="e.g. Textile" maxlength="40">
+        </label>
+
+        <label>
+          Status
+          <select name="status">
+            <option value="">All statuses</option>
+            <option value="LISTED">Listed</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="SETTLED">Settled</option>
+          </select>
+        </label>
+
+        <div class="actions">
+          <button type="submit">Search ledger</button>
+          <button id="clear-filters" class="secondary" type="button">Clear filters</button>
+        </div>
+      </form>
+
+      <div class="scroll">
+        <table>
+          <caption class="sr">Shared asset ledger</caption>
+          <thead>
+            <tr>
+              <th>Asset ID</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Owner</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="assets"></tbody>
+        </table>
+      </div>
+
+      <p id="empty" hidden>No matching assets found.</p>
     </section>
+
     <details id="listing" hidden>
       <summary>List a new asset</summary>
+
       <form id="create-form">
-        <label>Asset ID<input name="id" placeholder="LOOM-01" required maxlength="32" pattern="[A-Z0-9][A-Z0-9\-]{0,31}"></label>
-        <label>Description<input name="description" placeholder="Handloom machine" required maxlength="100"></label>
-        <button>List asset</button>
+        <label>
+          Asset ID
+          <input name="id" placeholder="LOOM-01" required maxlength="32"
+                 pattern="[A-Z0-9][A-Z0-9\-]{0,31}">
+        </label>
+
+        <label>
+          Description
+          <input name="description" placeholder="Handloom machine"
+                 required maxlength="100">
+        </label>
+
+        <label>
+          Category
+          <input name="category" placeholder="Textile"
+                 required maxlength="40">
+        </label>
+
+        <button type="submit">List asset</button>
       </form>
     </details>
+
     <section id="trade" hidden>
-      <div class="section-head"><h2 id="selected-id"></h2><span id="selected-state"></span></div>
+      <div class="section-head">
+        <h2 id="selected-id"></h2>
+        <span id="selected-state"></span>
+      </div>
+
       <p id="receipt" hidden></p>
+
       <div class="desk-grid">
         <div>
           <h3>Private price agreement</h3>
           <p>Use the same trade code at both desks. Share it directly with your trading partner.</p>
+
           <form id="terms-form">
-            <label>Price in whole taka<input name="price" required type="number" min="1" step="1" placeholder="110"></label>
-            <label>Trade code<input name="code" required pattern="[a-f0-9]{32}" maxlength="32" autocomplete="off" spellcheck="false"></label>
-            <div class="actions"><button type="button" id="generate" class="secondary">Generate code</button><button type="button" id="copy" class="secondary">Copy code</button></div>
-            <button>Save my terms</button>
+            <label>
+              Price in whole taka
+              <input name="price" required type="number" min="1"
+                     step="1" placeholder="110">
+            </label>
+
+            <label>
+              Trade code
+              <input name="code" required pattern="[a-f0-9]{32}"
+                     maxlength="32" autocomplete="off" spellcheck="false">
+            </label>
+
+            <div class="actions">
+              <button type="button" id="generate" class="secondary">Generate code</button>
+              <button type="button" id="copy" class="secondary">Copy code</button>
+            </div>
+
+            <button type="submit">Save my terms</button>
           </form>
-          <button id="read-terms" class="secondary">Read my saved terms</button>
+
+          <button id="read-terms" class="secondary" type="button">Read my saved terms</button>
           <p id="terms-result"></p>
         </div>
-        <div id="settlement"><h3>Settle trade</h3>
+
+        <div id="settlement">
+          <h3>Settle trade</h3>
           <p>Org1 requests the transfer. Both peers verify the agreement before ownership changes to Org2.</p>
-          <button id="settle">Verify and transfer</button>
+          <button id="settle" type="button">Verify and transfer</button>
         </div>
       </div>
+
+      <section id="cancellation" hidden>
+        <h3>Cancel listing</h3>
+        <p>Only the current Org1 owner can cancel an unsold listing.</p>
+
+        <form id="cancel-form">
+          <label>
+            Cancellation reason
+            <input name="reason" required maxlength="250"
+                   placeholder="Explain why this listing is cancelled">
+          </label>
+
+          <button type="submit">Cancel listing</button>
+        </form>
+      </section>
+
+      <section id="audit">
+        <h3>Asset audit history</h3>
+        <p>Public transaction history. Private prices and trade codes are not displayed.</p>
+
+        <button id="load-history" class="secondary" type="button">
+          View audit history
+        </button>
+
+        <div id="history-panel" hidden>
+          <div class="scroll">
+            <table>
+              <caption class="sr">Public asset audit history</caption>
+              <thead>
+                <tr>
+                  <th>Transaction ID</th>
+                  <th>Timestamp</th>
+                  <th>Owner</th>
+                  <th>Status</th>
+                  <th>Category</th>
+                  <th>Cancellation reason</th>
+                </tr>
+              </thead>
+              <tbody id="history-rows"></tbody>
+            </table>
+          </div>
+
+          <p id="history-empty" hidden>No history records found.</p>
+        </div>
+      </section>
     </section>
   </main>
 </body>
